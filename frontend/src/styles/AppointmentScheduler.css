@@ -1,0 +1,52 @@
+/* AppointmentScheduler Component Styles */
+
+.table-responsive {
+  border-radius: 0.25rem;
+}
+
+.table {
+  margin-bottom: 0;
+}
+
+.table-dark thead {
+  background-color: #11aac9;
+}
+
+.table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+  background-color: rgba(17, 170, 201, 0.1);
+}
+
+.badge {
+  font-size: 0.875rem;
+  padding: 0.4rem 0.6rem;
+}
+
+.btn-group .btn {
+  border-color: #11aac9;
+}
+
+.btn-group .btn-outline-info:hover {
+  background-color: #11aac9;
+  border-color: #11aac9;
+  color: #000;
+}
+
+.card {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(17, 170, 201, 0.2);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #11aac9;
+  box-shadow: 0 0 0 0.2rem rgba(17, 170, 201, 0.25);
+}

@@ -1,0 +1,101 @@
+/* Feedback Component Styles */
+
+.card {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(17, 170, 201, 0.2);
+}
+
+.rating-selector {
+  margin: 1rem 0;
+}
+
+.rating-selector .btn {
+  width: 50px;
+  height: 50px;
+  font-size: 1rem;
+  font-weight: bold;
+  transition: all 0.2s ease;
+}
+
+.rating-selector .btn-warning {
+  background-color: #ffc107;
+  border-color: #ffc107;
+    color: #222;
+}
+
+.rating-selector .btn-outline-warning {
+    color: #222;
+    border-color: #ccc;
+}
+
+.rating-selector .btn-outline-warning:hover {
+    background-color: #fff;
+    color: #222;
+}
+
+.rating-display {
+  font-size: 1.5rem;
+  letter-spacing: 0.2rem;
+}
+
+.feedback-list {
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.feedback-list .card {
+  margin-bottom: 1rem;
+}
+
+.feedback-list .card:last-child {
+  margin-bottom: 0;
+}
+
+.badge {
+  font-size: 0.875rem;
+  padding: 0.4rem 0.6rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #11aac9;
+  box-shadow: 0 0 0 0.2rem rgba(17, 170, 201, 0.25);
+}
+
+.form-control,
+.form-select {
+  resize: vertical;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.btn-group .btn-sm {
+  flex: 1;
+}
+
+.btn-group .btn-outline-info:hover {
+  background-color: #11aac9;
+  border-color: #11aac9;
+    background-color: #fff;
+    border-color: #ccc;
+    color: #222;
+}
+
+.alert {
+  border-radius: 0.25rem;
+    border: 1px solid #ccc;
+}
+
+.alert-warning {
+    background-color: #fff;
+    border-color: #ccc;
+    color: #222;
+}
