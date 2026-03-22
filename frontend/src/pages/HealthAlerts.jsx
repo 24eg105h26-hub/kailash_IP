@@ -3,7 +3,7 @@
 const ALERTS_API_KEY = 'gsk_NOUPRbaManKbgRP8fUYnWGdyb3FY8fuejqSRFndfUwgu1dlD4ywqADD';
 
 import React, { useState, useEffect } from 'react';
-import { mockStorage } from '../utils/storage';
+import { mockStorage } from '../utils/storage-new';
 
 function HealthAlerts() {
   const user = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
@@ -12,14 +12,12 @@ function HealthAlerts() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadAlerts();
-  }, []);
-
-  const loadAlerts = () => {
+    // Load alerts from localStorage (frontend only)
     const allAlerts = mockStorage.getAlerts(user.id);
     setAlerts(allAlerts.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
     setLoading(false);
-  };
+    // eslint-disable-next-line
+  }, []);
 
   const getAlertColor = (severity) => {
     switch(severity) {
@@ -99,7 +97,7 @@ function HealthAlerts() {
           <div className="row g-3">
             {filteredAlerts.map(alert => (
               <div key={alert.id} className="col-lg-6">
-                <div className={`alert alert-${getAlertColor(alert.severity)} alert-dismissible fade show bg-light text-dark`}>
+                <div className="alert alert-dismissible fade show bg-light text-dark" style={{ background: '#f8f9fa', color: '#222', border: '1px solid #e0e0e0' }}>
                   <div className="d-flex justify-content-between align-items-start">
                     <div>
                       <h5 className="alert-heading mb-2">

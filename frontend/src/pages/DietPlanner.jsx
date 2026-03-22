@@ -96,20 +96,22 @@ export default function DietPlanner() {
     }
   };
 
-  const handleSaveMeal = () => {
+  const handleSaveMeal = async () => {
     if (validateForm()) {
-      const updatedPlans = { ...dietPlans };
-      updatedPlans[selectedDay] = mealData;
-      
-      mockStorage.saveDietPlan({
-        userId: currentUser.id,
-        meals: updatedPlans
-      });
-
-      setDietPlans(updatedPlans);
-      setIsEditing(false);
-      setMessage(`Meal plan for ${selectedDay} saved successfully`);
-      setTimeout(() => setMessage(''), 3000);
+      try {
+        const updatedPlans = { ...dietPlans };
+        updatedPlans[selectedDay] = mealData;
+        await axios.post('http://localhost:5000/api/diet-plans', {
+          userId: currentUser.id,
+          meals: updatedPlans
+        });
+        setDietPlans(updatedPlans);
+        setIsEditing(false);
+        setMessage(`Meal plan for ${selectedDay} saved successfully`);
+        setTimeout(() => setMessage(''), 3000);
+      } catch (err) {
+        setMessage('Failed to save diet plan');
+      }
     }
   };
 
@@ -137,10 +139,10 @@ export default function DietPlanner() {
   };
 
   return (
-    <div className="container-fluid bg-dark text-light min-vh-100 py-5">
-      <div className="container">
+    <div className="min-vh-100 bg-white p-4">
+      <div className="container-fluid">
         <button
-          className="btn btn-outline-info mb-4"
+          className="btn btn-outline-secondary mb-4"
           onClick={() => navigate(-1)}
         >
           Back
@@ -151,7 +153,7 @@ export default function DietPlanner() {
             {message}
             <button
               type="button"
-              className="btn-close btn-close-white"
+              className="btn-close"
               onClick={() => setMessage('')}
             />
           </div>
@@ -159,8 +161,8 @@ export default function DietPlanner() {
 
         <div className="row">
           <div className="col-lg-3 mb-4">
-            <div className="card bg-secondary border-info">
-              <div className="card-header bg-info bg-gradient">
+            <div className="card border-0 shadow-sm">
+              <div className="card-header bg-white border-bottom">
                 <h4 className="mb-0 text-dark">Weekly Plan</h4>
               </div>
               <div className="card-body p-2">
@@ -169,7 +171,7 @@ export default function DietPlanner() {
                     <button
                       key={day}
                       className={`btn btn-sm text-start ${
-                        selectedDay === day ? 'btn-info' : 'btn-outline-info'
+                        selectedDay === day ? 'btn-dark' : 'btn-outline-secondary'
                       }`}
                       onClick={() => setSelectedDay(day)}
                     >
@@ -185,8 +187,8 @@ export default function DietPlanner() {
           </div>
 
           <div className="col-lg-9">
-            <div className="card bg-secondary border-info">
-              <div className="card-header bg-info bg-gradient">
+            <div className="card border-0 shadow-sm">
+              <div className="card-header bg-white border-bottom">
                 <h4 className="mb-0 text-dark">Meal Plan for {selectedDay}</h4>
               </div>
               <div className="card-body">
@@ -194,17 +196,17 @@ export default function DietPlanner() {
                   <div className="meal-view">
                     <div className="row mb-3">
                       <div className="col-md-6 mb-3">
-                        <div className="meal-card bg-dark p-3 border border-info rounded">
-                          <h5 className="text-info fw-bold mb-2">Breakfast</h5>
-                          <p className="text-light mb-0">
+                        <div className="meal-card bg-white p-3 border rounded">
+                          <h5 className="text-dark fw-bold mb-2">Breakfast</h5>
+                          <p className="text-secondary mb-0">
                             {mealData.breakfast || 'Not planned'}
                           </p>
                         </div>
                       </div>
                       <div className="col-md-6 mb-3">
-                        <div className="meal-card bg-dark p-3 border border-info rounded">
-                          <h5 className="text-info fw-bold mb-2">Lunch</h5>
-                          <p className="text-light mb-0">
+                        <div className="meal-card bg-white p-3 border rounded">
+                          <h5 className="text-dark fw-bold mb-2">Lunch</h5>
+                          <p className="text-secondary mb-0">
                             {mealData.lunch || 'Not planned'}
                           </p>
                         </div>
@@ -213,17 +215,17 @@ export default function DietPlanner() {
 
                     <div className="row mb-4">
                       <div className="col-md-6 mb-3">
-                        <div className="meal-card bg-dark p-3 border border-info rounded">
-                          <h5 className="text-info fw-bold mb-2">Dinner</h5>
-                          <p className="text-light mb-0">
+                        <div className="meal-card bg-white p-3 border rounded">
+                          <h5 className="text-dark fw-bold mb-2">Dinner</h5>
+                          <p className="text-secondary mb-0">
                             {mealData.dinner || 'Not planned'}
                           </p>
                         </div>
                       </div>
                       <div className="col-md-6 mb-3">
-                        <div className="meal-card bg-dark p-3 border border-info rounded">
-                          <h5 className="text-info fw-bold mb-2">Snacks</h5>
-                          <p className="text-light mb-0">
+                        <div className="meal-card bg-white p-3 border rounded">
+                          <h5 className="text-dark fw-bold mb-2">Snacks</h5>
+                          <p className="text-secondary mb-0">
                             {mealData.snacks || 'Not planned'}
                           </p>
                         </div>
@@ -232,13 +234,13 @@ export default function DietPlanner() {
 
                     <div className="d-flex gap-2">
                       <button
-                        className="btn btn-info flex-grow-1"
+                        className="btn btn-dark flex-grow-1"
                         onClick={() => setIsEditing(true)}
                       >
                         Edit Meals
                       </button>
                       <button
-                        className="btn btn-warning flex-grow-1"
+                        className="btn btn-outline-secondary flex-grow-1"
                         onClick={handleClear}
                       >
                         Clear Plan
@@ -250,7 +252,7 @@ export default function DietPlanner() {
                     <div className="mb-3">
                       <label className="form-label text-info fw-bold">Breakfast</label>
                       <textarea
-                        className={`form-control bg-dark text-light border-info ${errors.breakfast ? 'is-invalid' : ''}`}
+                        className={`form-control bg-white text-dark border-secondary ${errors.breakfast ? 'is-invalid' : ''}`}
                         name="breakfast"
                         value={mealData.breakfast}
                         onChange={handleChange}
@@ -263,7 +265,7 @@ export default function DietPlanner() {
                     <div className="mb-3">
                       <label className="form-label text-info fw-bold">Lunch</label>
                       <textarea
-                        className={`form-control bg-dark text-light border-info ${errors.lunch ? 'is-invalid' : ''}`}
+                        className={`form-control bg-white text-dark border-secondary ${errors.lunch ? 'is-invalid' : ''}`}
                         name="lunch"
                         value={mealData.lunch}
                         onChange={handleChange}
@@ -276,7 +278,7 @@ export default function DietPlanner() {
                     <div className="mb-3">
                       <label className="form-label text-info fw-bold">Dinner</label>
                       <textarea
-                        className={`form-control bg-dark text-light border-info ${errors.dinner ? 'is-invalid' : ''}`}
+                        className={`form-control bg-white text-dark border-secondary ${errors.dinner ? 'is-invalid' : ''}`}
                         name="dinner"
                         value={mealData.dinner}
                         onChange={handleChange}
@@ -289,7 +291,7 @@ export default function DietPlanner() {
                     <div className="mb-3">
                       <label className="form-label text-info fw-bold">Snacks (Optional)</label>
                       <textarea
-                        className="form-control bg-dark text-light border-info"
+                        className="form-control bg-white text-dark border-secondary"
                         name="snacks"
                         value={mealData.snacks}
                         onChange={handleChange}

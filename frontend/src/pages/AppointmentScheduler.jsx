@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { mockStorage } from '../utils/storage-new';
+
+// Ensure mock data is initialized (including doctors)
+if (mockStorage.init) mockStorage.init();
+import { appointmentAPI } from '../utils/api';
 import '../styles/AppointmentScheduler.css';
 
 export default function AppointmentScheduler() {
@@ -30,14 +34,30 @@ export default function AppointmentScheduler() {
   }, []);
 
   const loadAppointments = (userId) => {
-    const allAppointments = mockStorage.getAppointments(userId);
-    setAppointments(allAppointments);
+  const loadAppointments = async (userId) => {
+    try {
+      const res = await appointmentAPI.getMyAppointments(userId);
+      setAppointments(res.data);
+    } catch (err) {
+      setMessage('Failed to load appointments');
+    }
+  };
   };
 
   const loadDoctors = () => {
-    const allUsers = mockStorage.getAllUsers();
-    const doctorsList = allUsers.filter(u => u.role === 'doctor');
-    setDoctors(doctorsList);
+    // Always ensure default doctors are present in localStorage
+    let users = mockStorage.getAllUsers ? mockStorage.getAllUsers() : [];
+    const defaultDoctors = [
+      { id: 'd1', name: 'Dr. Alice Johnson', specialization: 'Cardiology', role: 'doctor' },
+      { id: 'd2', name: 'Dr. Bob Lee', specialization: 'Dermatology', role: 'doctor' },
+      { id: 'd3', name: 'Dr. Clara Smith', specialization: 'Pediatrics', role: 'doctor' }
+    ];
+    // Remove any existing with same id to avoid duplicates
+    users = users.filter(u => !defaultDoctors.some(d => d.id === u.id));
+    users = users.concat(defaultDoctors);
+    localStorage.setItem('users', JSON.stringify(users));
+    const doctorList = users.filter(u => u.role === 'doctor');
+    setDoctors(doctorList);
   };
 
   const validateForm = () => {
@@ -81,14 +101,24 @@ export default function AppointmentScheduler() {
 
   const handleBookAppointment = () => {
     if (validateForm()) {
-      const newAppointment = mockStorage.bookAppointment({
-        userId: currentUser.id,
-        doctorId: formData.doctorId,
-        date: new Date(formData.date).toISOString(),
-        time: formData.time,
-        reason: formData.reason,
-        notes: formData.notes || ''
-      });
+  const handleBook = async () => {
+    if (validateForm()) {
+      try {
+        const appointment = {
+          ...formData,
+          userId: currentUser.id,
+          status: 'booked',
+          createdAt: new Date().toISOString()
+        };
+        await appointmentAPI.book(appointment);
+        setMessage('Appointment booked successfully!');
+        setIsBooking(false);
+        loadAppointments(currentUser.id);
+      } catch (err) {
+        setMessage('Failed to book appointment');
+      }
+    }
+  };
 
       setAppointments(prev => [newAppointment, ...prev]);
       setFormData({
@@ -150,10 +180,10 @@ export default function AppointmentScheduler() {
   const filteredAppointments = getFilteredAppointments();
 
   return (
-    <div className="container-fluid bg-dark text-light min-vh-100 py-5">
-      <div className="container">
+    <div className="min-vh-100 bg-white p-4">
+      <div className="container-fluid">
         <button
-          className="btn btn-outline-info mb-4"
+          className="btn btn-outline-secondary mb-4"
           onClick={() => navigate(-1)}
         >
           Back
@@ -164,7 +194,7 @@ export default function AppointmentScheduler() {
             {message}
             <button
               type="button"
-              className="btn-close btn-close-white"
+              className="btn-close"
               onClick={() => setMessage('')}
             />
           </div>
@@ -172,14 +202,14 @@ export default function AppointmentScheduler() {
 
         <div className="row">
           <div className="col-lg-4 mb-4">
-            <div className="card bg-secondary border-info">
-              <div className="card-header bg-info bg-gradient">
+            <div className="card border-0 shadow-sm">
+              <div className="card-header bg-white border-bottom">
                 <h4 className="mb-0 text-dark">Book Appointment</h4>
               </div>
               <div className="card-body">
                 {!isBooking ? (
                   <button
-                    className="btn btn-info btn-lg w-100"
+                    className="btn btn-light btn-lg w-100 border"
                     onClick={() => setIsBooking(true)}
                   >
                     New Appointment
@@ -189,7 +219,7 @@ export default function AppointmentScheduler() {
                     <div className="mb-3">
                       <label className="form-label text-info fw-bold">Select Doctor</label>
                       <select
-                        className={`form-select bg-dark text-light border-info ${errors.doctorId ? 'is-invalid' : ''}`}
+                        className={`form-select bg-white text-dark border-secondary ${errors.doctorId ? 'is-invalid' : ''}`}
                         name="doctorId"
                         value={formData.doctorId}
                         onChange={handleChange}
@@ -208,7 +238,7 @@ export default function AppointmentScheduler() {
                       <label className="form-label text-info fw-bold">Date</label>
                       <input
                         type="date"
-                        className={`form-control bg-dark text-light border-info ${errors.date ? 'is-invalid' : ''}`}
+                        className={`form-control bg-white text-dark border-secondary ${errors.date ? 'is-invalid' : ''}`}
                         name="date"
                         value={formData.date}
                         onChange={handleChange}
@@ -220,7 +250,7 @@ export default function AppointmentScheduler() {
                       <label className="form-label text-info fw-bold">Time</label>
                       <input
                         type="time"
-                        className={`form-control bg-dark text-light border-info ${errors.time ? 'is-invalid' : ''}`}
+                        className={`form-control bg-white text-dark border-secondary ${errors.time ? 'is-invalid' : ''}`}
                         name="time"
                         value={formData.time}
                         onChange={handleChange}
@@ -231,7 +261,7 @@ export default function AppointmentScheduler() {
                     <div className="mb-3">
                       <label className="form-label text-info fw-bold">Reason for Visit</label>
                       <textarea
-                        className={`form-control bg-dark text-light border-info ${errors.reason ? 'is-invalid' : ''}`}
+                        className={`form-control bg-white text-dark border-secondary ${errors.reason ? 'is-invalid' : ''}`}
                         name="reason"
                         value={formData.reason}
                         onChange={handleChange}
@@ -244,7 +274,7 @@ export default function AppointmentScheduler() {
                     <div className="mb-3">
                       <label className="form-label text-info fw-bold">Additional Notes</label>
                       <textarea
-                        className="form-control bg-dark text-light border-info"
+                        className="form-control bg-white text-dark border-secondary"
                         name="notes"
                         value={formData.notes}
                         onChange={handleChange}
@@ -280,8 +310,8 @@ export default function AppointmentScheduler() {
           </div>
 
           <div className="col-lg-8">
-            <div className="card bg-secondary border-info">
-              <div className="card-header bg-info bg-gradient">
+            <div className="card border-0 shadow-sm">
+              <div className="card-header bg-white border-bottom">
                 <h4 className="mb-0 text-dark">Your Appointments</h4>
               </div>
               <div className="card-body">
@@ -290,7 +320,7 @@ export default function AppointmentScheduler() {
                     <button
                       key={status}
                       type="button"
-                      className={`btn btn-sm ${filterStatus === status ? 'btn-info' : 'btn-outline-info'}`}
+                      className={`btn btn-sm ${filterStatus === status ? 'btn-dark' : 'btn-outline-secondary'}`}
                       onClick={() => setFilterStatus(status)}
                     >
                       {status.charAt(0).toUpperCase() + status.slice(1)}
@@ -344,7 +374,7 @@ export default function AppointmentScheduler() {
                     </table>
                   </div>
                 ) : (
-                  <div className="alert alert-info">
+                  <div className="alert alert-secondary">
                     No appointments found. Book your first appointment today!
                   </div>
                 )}

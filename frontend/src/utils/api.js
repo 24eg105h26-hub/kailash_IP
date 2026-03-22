@@ -41,8 +41,8 @@ export const alertsAPI = {
 };
 
 export const appointmentAPI = {
-  book: (data) => apiClient.post('/appointments/book', data),
-  getMyAppointments: () => apiClient.get('/appointments/my-appointments'),
+  book: (data) => apiClient.post('/appointments', data),
+  getMyAppointments: (userId) => apiClient.get(`/appointments?userId=${userId}`),
 };
 
 export const adminAPI = {

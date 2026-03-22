@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { mockStorage } from '../utils/storage-new';
+import axios from 'axios';
 import '../styles/FitnessTracker.css';
 
 export default function FitnessTracker() {
@@ -47,10 +47,14 @@ export default function FitnessTracker() {
     }
   }, []);
 
-  const loadFitnessData = (userId) => {
-    const records = mockStorage.getFitnessData(userId);
-    setFitnessRecords(records);
-    calculateStats(records);
+  const loadFitnessData = async (userId) => {
+    try {
+      const res = await axios.get(`http://localhost:5000/api/fitness-data?userId=${userId}`);
+      setFitnessRecords(res.data);
+      calculateStats(res.data);
+    } catch (err) {
+      setMessage('Failed to load fitness data');
+    }
   };
 
   const calculateStats = (records) => {
@@ -108,31 +112,32 @@ export default function FitnessTracker() {
     }
   };
 
-  const handleAddWorkout = () => {
+  const handleAddWorkout = async () => {
     if (validateForm()) {
-      const newRecord = mockStorage.addFitnessRecord({
-        userId: currentUser.id,
-        type: formData.type,
-        duration: parseInt(formData.duration),
-        calories: parseInt(formData.calories),
-        intensity: formData.intensity,
-        notes: formData.notes || ''
-      });
-
-      const updatedRecords = [newRecord, ...fitnessRecords];
-      setFitnessRecords(updatedRecords);
-      calculateStats(updatedRecords);
-      
-      setFormData({
-        type: '',
-        duration: '',
-        calories: '',
-        intensity: 'moderate',
-        notes: ''
-      });
-      setIsAdding(false);
-      setMessage('Workout logged successfully');
-      setTimeout(() => setMessage(''), 3000);
+      try {
+        const newRecord = {
+          userId: currentUser.id,
+          type: formData.type,
+          duration: parseInt(formData.duration),
+          calories: parseInt(formData.calories),
+          intensity: formData.intensity,
+          notes: formData.notes || ''
+        };
+        await axios.post('http://localhost:5000/api/fitness-data', newRecord);
+        loadFitnessData(currentUser.id);
+        setFormData({
+          type: '',
+          duration: '',
+          calories: '',
+          intensity: 'moderate',
+          notes: ''
+        });
+        setIsAdding(false);
+        setMessage('Workout logged successfully');
+        setTimeout(() => setMessage(''), 3000);
+      } catch (err) {
+        setMessage('Failed to log workout');
+      }
     }
   };
 
@@ -168,10 +173,10 @@ export default function FitnessTracker() {
   };
 
   return (
-    <div className="container-fluid bg-dark text-light min-vh-100 py-5">
-      <div className="container">
+    <div className="min-vh-100 bg-white p-4">
+      <div className="container-fluid">
         <button
-          className="btn btn-outline-info mb-4"
+          className="btn btn-outline-secondary mb-4"
           onClick={() => navigate(-1)}
         >
           Back
@@ -182,7 +187,7 @@ export default function FitnessTracker() {
             {message}
             <button
               type="button"
-              className="btn-close btn-close-white"
+              className="btn-close"
               onClick={() => setMessage('')}
             />
           </div>
@@ -190,34 +195,34 @@ export default function FitnessTracker() {
 
         <div className="row mb-4">
           <div className="col-md-3 mb-3">
-            <div className="card bg-secondary border-info">
+            <div className="card border-0 shadow-sm">
               <div className="card-body text-center">
-                <h6 className="text-info fw-bold">Total Workouts</h6>
-                <h2 className="text-info">{stats.totalWorkouts}</h2>
+                <h6 className="text-secondary fw-bold">Total Workouts</h6>
+                <h2 className="text-dark">{stats.totalWorkouts}</h2>
               </div>
             </div>
           </div>
           <div className="col-md-3 mb-3">
-            <div className="card bg-secondary border-info">
+            <div className="card border-0 shadow-sm">
               <div className="card-body text-center">
-                <h6 className="text-info fw-bold">Total Calories</h6>
-                <h2 className="text-info">{stats.totalCalories}</h2>
+                <h6 className="text-secondary fw-bold">Total Calories</h6>
+                <h2 className="text-dark">{stats.totalCalories}</h2>
               </div>
             </div>
           </div>
           <div className="col-md-3 mb-3">
-            <div className="card bg-secondary border-info">
+            <div className="card border-0 shadow-sm">
               <div className="card-body text-center">
-                <h6 className="text-info fw-bold">Total Duration</h6>
-                <h2 className="text-info">{stats.totalDuration} min</h2>
+                <h6 className="text-secondary fw-bold">Total Duration</h6>
+                <h2 className="text-dark">{stats.totalDuration} min</h2>
               </div>
             </div>
           </div>
           <div className="col-md-3 mb-3">
-            <div className="card bg-secondary border-info">
+            <div className="card border-0 shadow-sm">
               <div className="card-body text-center">
-                <h6 className="text-info fw-bold">Avg Calories/Workout</h6>
-                <h2 className="text-info">{stats.avgCaloriesPerWorkout}</h2>
+                <h6 className="text-secondary fw-bold">Avg Calories/Workout</h6>
+                <h2 className="text-dark">{stats.avgCaloriesPerWorkout}</h2>
               </div>
             </div>
           </div>
@@ -225,14 +230,14 @@ export default function FitnessTracker() {
 
         <div className="row">
           <div className="col-lg-4 mb-4">
-            <div className="card bg-secondary border-info">
-              <div className="card-header bg-info bg-gradient">
+            <div className="card border-0 shadow-sm">
+              <div className="card-header bg-white border-bottom">
                 <h4 className="mb-0 text-dark">Log Workout</h4>
               </div>
               <div className="card-body">
                 {!isAdding ? (
                   <button
-                    className="btn btn-info btn-lg w-100"
+                    className="btn btn-light btn-lg w-100 border"
                     onClick={() => setIsAdding(true)}
                   >
                     New Workout
@@ -242,7 +247,7 @@ export default function FitnessTracker() {
                     <div className="mb-3">
                       <label className="form-label text-info fw-bold">Workout Type</label>
                       <select
-                        className={`form-select bg-dark text-light border-info ${errors.type ? 'is-invalid' : ''}`}
+                        className={`form-select bg-white text-dark border-secondary ${errors.type ? 'is-invalid' : ''}`}
                         name="type"
                         value={formData.type}
                         onChange={handleChange}
@@ -259,7 +264,7 @@ export default function FitnessTracker() {
                       <label className="form-label text-info fw-bold">Duration (minutes)</label>
                       <input
                         type="number"
-                        className={`form-control bg-dark text-light border-info ${errors.duration ? 'is-invalid' : ''}`}
+                        className={`form-control bg-white text-dark border-secondary ${errors.duration ? 'is-invalid' : ''}`}
                         name="duration"
                         value={formData.duration}
                         onChange={handleChange}
@@ -272,7 +277,7 @@ export default function FitnessTracker() {
                       <label className="form-label text-info fw-bold">Calories Burned</label>
                       <input
                         type="number"
-                        className={`form-control bg-dark text-light border-info ${errors.calories ? 'is-invalid' : ''}`}
+                        className={`form-control bg-white text-dark border-secondary ${errors.calories ? 'is-invalid' : ''}`}
                         name="calories"
                         value={formData.calories}
                         onChange={handleChange}
@@ -284,7 +289,7 @@ export default function FitnessTracker() {
                     <div className="mb-3">
                       <label className="form-label text-info fw-bold">Intensity Level</label>
                       <select
-                        className="form-select bg-dark text-light border-info"
+                        className="form-select bg-white text-dark border-secondary"
                         name="intensity"
                         value={formData.intensity}
                         onChange={handleChange}
@@ -299,7 +304,7 @@ export default function FitnessTracker() {
                     <div className="mb-3">
                       <label className="form-label text-info fw-bold">Notes</label>
                       <textarea
-                        className="form-control bg-dark text-light border-info"
+                        className="form-control bg-white text-dark border-secondary"
                         name="notes"
                         value={formData.notes}
                         onChange={handleChange}
@@ -341,8 +346,8 @@ export default function FitnessTracker() {
           </div>
 
           <div className="col-lg-8">
-            <div className="card bg-secondary border-info">
-              <div className="card-header bg-info bg-gradient">
+            <div className="card border-0 shadow-sm">
+              <div className="card-header bg-white border-bottom">
                 <h4 className="mb-0 text-dark">Workout History</h4>
               </div>
               <div className="card-body">
@@ -387,7 +392,7 @@ export default function FitnessTracker() {
                     </table>
                   </div>
                 ) : (
-                  <div className="alert alert-info">
+                  <div className="alert" style={{ background: '#f8f9fa', color: '#222', border: '1px solid #e0e0e0' }}>
                     No workouts logged yet. Start tracking your fitness journey today!
                   </div>
                 )}

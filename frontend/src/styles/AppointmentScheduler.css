@@ -1,3 +1,6 @@
+body, .appointment-scheduler-bg {
+  background: #fff !important;
+}
 /* AppointmentScheduler Component Styles */
 
 .table-responsive {
@@ -9,7 +12,9 @@
 }
 
 .table-dark thead {
-  background-color: #11aac9;
+  background-color: #fff;
+  color: #222;
+  border-bottom: 1px solid #eee;
 }
 
 .table tbody tr {
@@ -17,36 +22,43 @@
 }
 
 .table tbody tr:hover {
-  background-color: rgba(17, 170, 201, 0.1);
+  background-color: #f7f7f7;
 }
 
 .badge {
   font-size: 0.875rem;
   padding: 0.4rem 0.6rem;
+  background: #f5f5f5;
+  color: #222;
+  border: 1px solid #eee;
 }
 
 .btn-group .btn {
-  border-color: #11aac9;
+  border-color: #e0e0e0;
+  background: #fff;
+  color: #222;
 }
 
 .btn-group .btn-outline-info:hover {
-  background-color: #11aac9;
-  border-color: #11aac9;
-  color: #000;
+  background-color: #f7f7f7;
+  border-color: #bdbdbd;
+  color: #111;
 }
 
 .card {
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-  transition: transform 0.2s ease;
+  background: #fff;
+  border: 1px solid #eee;
+  box-shadow: none;
+  transition: none;
 }
 
 .card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(17, 170, 201, 0.2);
+  background: #fafafa;
+  box-shadow: none;
 }
 
 .form-control:focus,
 .form-select:focus {
-  border-color: #11aac9;
-  box-shadow: 0 0 0 0.2rem rgba(17, 170, 201, 0.25);
+  border-color: #bdbdbd;
+  box-shadow: 0 0 0 0.1rem #e0e0e0;
 }

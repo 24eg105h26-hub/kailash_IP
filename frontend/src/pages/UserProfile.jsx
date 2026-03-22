@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { mockStorage } from '../utils/storage-new';
+import axios from 'axios';
 import '../styles/UserProfile.css';
 import AIAgentBot from '../components/AIAgentBot';
 
@@ -18,11 +18,12 @@ export default function UserProfile() {
     loadUserProfile();
   }, []);
 
-  const loadUserProfile = () => {
+  const loadUserProfile = async () => {
     const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
     if (currentUser) {
-      const userData = mockStorage.getUserById(currentUser.id);
-      if (userData) {
+      try {
+        const res = await axios.get(`http://localhost:5000/api/users/${currentUser.id}`);
+        const userData = res.data;
         setUser(userData);
         setFormData({
           name: userData.name || '',
@@ -31,6 +32,8 @@ export default function UserProfile() {
           weight: userData.weight || '',
           city: userData.city || ''
         });
+      } catch (err) {
+        setMessage('Failed to load user profile');
       }
     }
     setLoading(false);
@@ -75,16 +78,20 @@ export default function UserProfile() {
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (validateForm()) {
       const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
       // Send profile update to backend
-      const res = await axios.put(`http://localhost:5000/api/users/${currentUser.id}`, formData);
-      setUser(res.data);
-      localStorage.setItem('currentUser', JSON.stringify(res.data));
-      setIsEditing(false);
-      setMessage('Profile updated successfully');
-      setTimeout(() => setMessage(''), 3000);
+      try {
+        const res = await axios.put(`http://localhost:5000/api/users/${currentUser.id}`, formData);
+        setUser(res.data);
+        localStorage.setItem('currentUser', JSON.stringify(res.data));
+        setIsEditing(false);
+        setMessage('Profile updated successfully');
+        setTimeout(() => setMessage(''), 3000);
+      } catch (err) {
+        setMessage('Failed to update profile');
+      }
     }
   };
 

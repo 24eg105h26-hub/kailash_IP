@@ -1,49 +1,28 @@
 import React, { useState, useEffect } from 'react';
-import { mockStorage } from '../utils/storage';
-  // --- AI Health Risk Prediction ---
-  const predictRisk = (hr, temp, aqi) => {
-    let score = 0;
-    if (hr < 60 || hr > 100) score += 1;
-    if (hr < 50 || hr > 120) score += 2;
-    if (temp < 36.1 || temp > 37.5) score += 1;
-    if (temp < 35 || temp > 39) score += 2;
-    if (aqi > 100) score += 1;
-    if (aqi > 200) score += 2;
-    if (score >= 5) return 'Critical';
-    if (score >= 3) return 'High';
-    if (score >= 1) return 'Medium';
-    return 'Low';
-  };
+import axios from 'axios';
 
-  // --- Anomaly Detection ---
-  const isAnomaly = (data) => {
-    return (
-      data.heartRate < 40 || data.heartRate > 130 ||
-      data.bodyTemperature < 35 || data.bodyTemperature > 39.5 ||
-      data.aqi > 250
-    );
-  };
+function predictRisk(hr, temp, aqi) {
+  let score = 0;
+  if (hr < 60 || hr > 100) score += 1;
+  if (hr < 50 || hr > 120) score += 2;
+  if (temp < 36.1 || temp > 37.5) score += 1;
+  if (temp < 35 || temp > 39) score += 2;
+  if (aqi > 100) score += 1;
+  if (aqi > 200) score += 2;
+  if (score >= 5) return 'Critical';
+  if (score >= 3) return 'High';
+  if (score >= 1) return 'Medium';
+  return 'Low';
+}
 
-  // --- Auto-generate Alerts for Risky Data ---
-  useEffect(() => {
-    if (!allData.length) return;
-    const last = allData[allData.length - 1];
-    const risk = predictRisk(last.heartRate, last.bodyTemperature, last.aqi);
-    if (risk === 'Critical' || risk === 'High') {
-      // Only add if not already present for this timestamp
-      const existing = (mockStorage.getAlerts(user.id) || []).find(a => a.timestamp === last.timestamp);
-      if (!existing) {
-        mockStorage.addAlert({
-          userId: user.id,
-          alertType: 'ai_health_risk',
-          severity: risk.toLowerCase(),
-          message: `AI detected ${risk} health risk in your recent data.`,
-          createdAt: last.timestamp,
-          timestamp: last.timestamp
-        });
-      }
-    }
-  }, [allData]);
+function isAnomaly(data) {
+  return (
+    data.heartRate < 40 || data.heartRate > 130 ||
+    data.bodyTemperature < 35 || data.bodyTemperature > 39.5 ||
+    data.aqi > 250
+  );
+}
+
 
 function Analytics() {
   const user = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
@@ -54,15 +33,21 @@ function Analytics() {
 
   useEffect(() => {
     loadAnalytics();
+    // eslint-disable-next-line
   }, [timeRange]);
 
-  const loadAnalytics = () => {
-    const userStats = mockStorage.getStats(user.id);
-    setStats(userStats);
-    
-    const userData = mockStorage.getUserHealthData(user.id);
-    const filtered = userData.slice(-timeRange * 10);
-    setAllData(filtered);
+  const loadAnalytics = async () => {
+    try {
+      // Get health stats
+      const statsRes = await axios.get(`http://localhost:5000/api/health-data/stats?userId=${user.id}`);
+      setStats(statsRes.data);
+      // Get health data
+      const dataRes = await axios.get(`http://localhost:5000/api/health-data?userId=${user.id}`);
+      const filtered = dataRes.data.slice(-timeRange * 10);
+      setAllData(filtered);
+    } catch (err) {
+      // Optionally set error message
+    }
     setLoading(false);
   };
 

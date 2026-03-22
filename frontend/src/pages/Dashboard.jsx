@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import { mockStorage } from '../utils/storage-new';
 
 function Dashboard() {
   const user = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
@@ -18,22 +18,10 @@ function Dashboard() {
     fetchData();
   }, []);
 
-  const fetchData = async () => {
-    try {
-      // Fetch health data from backend
-      const healthRes = await axios.get(`http://localhost:5000/api/health-data?userId=${user.id}`);
-      setAllData(healthRes.data);
-      // Fetch alerts from backend
-      const alertsRes = await axios.get(`http://localhost:5000/api/alerts?userId=${user.id}`);
-      setAlerts(alertsRes.data);
-      // Fetch stats from backend
-      const statsRes = await axios.get(`http://localhost:5000/api/health-data/stats?userId=${user.id}`);
-      setStats(statsRes.data);
-    } catch (err) {
-      setAllData([]);
-      setAlerts([]);
-      setStats({});
-    }
+  const fetchData = () => {
+    setAllData(mockStorage.getUserHealthData(user.id));
+    setAlerts(mockStorage.getAlerts(user.id));
+    setStats(mockStorage.getStats(user.id));
   };
 
   const classifyRisk = (heartRate, temp, aqi) => {
@@ -51,7 +39,7 @@ function Dashboard() {
     return 'low';
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     const hr = parseFloat(healthData.heartRate);
     const temp = parseFloat(healthData.bodyTemperature);
@@ -68,7 +56,7 @@ function Dashboard() {
     };
 
     try {
-      await axios.post('http://localhost:5000/api/health-data', data);
+      mockStorage.addHealthData(data);
       if (risk !== 'low') {
         let alertMsg = '';
         if (hr < 60 || hr > 100) alertMsg = `Abnormal heart rate: ${hr} bpm`;
@@ -76,7 +64,7 @@ function Dashboard() {
         else if (temp > 38) alertMsg = `High temperature: ${temp}°C`;
         else alertMsg = `Risk level: ${risk}`;
 
-        await axios.post('http://localhost:5000/api/alerts', {
+        mockStorage.addAlert({
           userId: user.id,
           alertType: 'health_warning',
           severity: risk,
@@ -259,15 +247,10 @@ function Dashboard() {
                 {alerts.map(alert => (
                   <div
                     key={alert.id}
-                    className={`alert alert-dismissible fade show mb-0 ${
-                      alert.severity === 'critical'
-                        ? 'alert-danger'
-                        : alert.severity === 'high'
-                        ? 'alert-warning'
-                        : 'alert-info'
-                    }`}
+                    className="alert mb-0"
+                    style={{ background: '#f8f9fa', color: '#222', border: '1px solid #e0e0e0' }}
                   >
-                    <p className="fw-bold mb-1">{alert.message}</p>
+                    <p className="fw-bold mb-1" style={{ color: '#222' }}>{alert.message}</p>
                     <p className="small text-muted mb-0">{new Date(alert.createdAt).toLocaleString()}</p>
                   </div>
                 ))}

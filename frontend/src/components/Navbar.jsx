@@ -36,6 +36,17 @@ function Navbar() {
                   <Link to="/dashboard" className="nav-link">Dashboard</Link>
                 </li>
                 <li className="nav-item">
+                  <Link to="/appointment" className="nav-link">Appointments</Link>
+                </li>
+                <li className="nav-item">
+                  <Link to="/diet-planner" className="nav-link">Diet Planner</Link>
+                </li>
+                <li className="nav-item">
+                  <Link to="/fitness-tracker" className="nav-link">Fitness Tracker</Link>
+                </li>
+                {/* Removed Medicine Reminder, SOS Alert, Consult Doctor, Health Reports, Risk Prediction, Nearby Hospitals */}
+                {/* Removed Env. Alerts and Health Tips */}
+                <li className="nav-item">
                   <Link to="/alerts" className="nav-link">Alerts</Link>
                 </li>
                 <li className="nav-item">

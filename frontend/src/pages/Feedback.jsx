@@ -328,7 +328,7 @@ export default function Feedback() {
                     ))}
                   </div>
                 ) : (
-                  <div className="alert alert-info">
+                  <div className="alert" style={{ background: '#f8f9fa', color: '#222', border: '1px solid #e0e0e0' }}>
                     No feedback submitted yet. Share your thoughts to help us improve!
                   </div>
                 )}
@@ -362,7 +362,7 @@ export default function Feedback() {
                     </ul>
                   </div>
                 </div>
-                <div className="alert alert-warning mt-3 mb-0">
+                <div className="alert mt-3 mb-0" style={{ background: '#f8f9fa', color: '#222', border: '1px solid #e0e0e0' }}>
                   <strong>Note:</strong> For urgent medical issues, please consult a healthcare professional immediately rather than using this feedback form.
                 </div>
               </div>
